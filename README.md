@@ -42,6 +42,20 @@ Open the printed URL (usually http://localhost:5173). On first launch, either **
 
 The production build is a static site: you can serve `dist/` from any static host or local file server. Routing uses URL hashes, so no server rewrites are needed. On Android, open it in Chrome and choose **Add to Home screen** to install it as an app.
 
+## Publish on GitHub Pages
+
+DecisionLab is a static site, so GitHub Pages can host it. Pages only serves the app's files: your transactions and decisions stay in the browser on each device, exactly as when running locally.
+
+1. In the repository on GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Merge to `main` (or run the *Deploy to GitHub Pages* workflow manually from the Actions tab). The workflow type-checks, runs the tests, builds and publishes.
+3. Open `https://<your-username>.github.io/DecisionLab/`. On Android, use Chrome's **Add to Home screen** to install it; it works offline after the first visit.
+
+Things to know:
+
+- **Each address has its own data.** Data entered at `localhost` does not appear on the Pages site (or vice versa), and each phone or computer has its own copy. Move data with *Settings → Data & privacy → Back up / Restore*.
+- **Shared origin.** Every Pages site under `<your-username>.github.io` shares one browser origin, so another Pages project of yours could read DecisionLab's stored data. Only host your own trusted code there, or give DecisionLab its own custom (sub)domain.
+- **Public code.** On a free GitHub plan, Pages needs a public repository. The code contains no personal data (real statements belong in the git-ignored `private/` folder), but the repository itself will be visible.
+
 ## Using DecisionLab
 
 1. **Import transactions** (Transactions → Import CSV). Choose the file and account, confirm the suggested column mapping (date format, signed amount or debit/credit columns, description columns), review the preview (new / duplicate / error rows), then import. Heartland Bank exports are recognised automatically (verified); ASB, ANZ, BNZ, Westpac and Kiwibank layouts are recognised too but not yet verified — see [docs/BANK_PRESETS.md](docs/BANK_PRESETS.md). If the statement has a balance column or states the balance in its summary, DecisionLab reads your balance from it and checks that the transactions add up. Every import can be undone from *Import history*. The original CSV values are kept on each transaction for auditing.

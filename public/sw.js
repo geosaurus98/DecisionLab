@@ -4,11 +4,16 @@
  * - Same-origin static assets: cache first (filenames are content-hashed by Vite).
  * The worker never caches or transmits financial data; that lives only in IndexedDB.
  */
-const CACHE = 'decisionlab-shell-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './theme-init.js'];
+// Replaced at build time (see the `precacheServiceWorker` plugin in vite.config.ts) with a
+// build id and the list of every built asset, so the whole app works offline after the
+// first visit — even the files loaded before this worker took control.
+const BUILD = '__DECISIONLAB_BUILD__';
+const PRECACHE = [/* __DECISIONLAB_PRECACHE__ */];
+const CACHE = `decisionlab-${BUILD}`;
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './theme-init.js'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll([...SHELL, ...PRECACHE])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
