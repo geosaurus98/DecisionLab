@@ -87,7 +87,8 @@ Key shared interfaces:
 | **zod** | Validates backups before restoring | Manual checks |
 | **Web Crypto** | AES-256-GCM + PBKDF2 for encrypted backups with no dependency | libsodium (extra dependency) |
 | **Hash router** | Works on any static host or folder without rewrites | Browser history routing |
-| **Hand-written service worker** | Offline app shell in ~60 lines | vite-plugin-pwa/Workbox (heavier) |
+| **Hand-written service worker** | Offline app in ~60 lines; a tiny build plugin injects the list of built assets so everything is precached on install (offline from the first visit) and each build gets its own cache | vite-plugin-pwa/Workbox (heavier) |
+| **GitHub Pages via Actions** | Free static hosting; relative paths and hash routing work under `/DecisionLab/` without rewrites | Netlify/Cloudflare Pages (also fine) |
 | **No Python backend** | Every MVP requirement (incl. future Monte Carlo) runs comfortably in the browser; a backend would add hosting, auth and privacy surface | FastAPI + NumPy: reconsider only for heavy analytics |
 
 Runtime dependencies: react, react-dom, react-router-dom, dexie, dexie-react-hooks, recharts, papaparse, zod.

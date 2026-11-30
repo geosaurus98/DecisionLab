@@ -3,6 +3,9 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /**
  * Strict Content-Security-Policy for production builds: no third-party scripts, fonts,
@@ -21,8 +24,30 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/**
+ * Inject the list of built assets (and a build id) into the service worker so every file is
+ * cached on install: the app then works offline from the first visit, and each deploy gets
+ * its own cache (old ones are deleted on activation).
+ */
+function precacheServiceWorker(): Plugin {
+  return {
+    name: 'decisionlab-precache',
+    apply: 'build',
+    writeBundle(options, bundle) {
+      const dir = options.dir ?? 'dist';
+      const files = Object.keys(bundle).filter((f) => f.startsWith('assets/')).sort();
+      const build = createHash('sha256').update(files.join('|')).digest('hex').slice(0, 12);
+      const swPath = join(dir, 'sw.js');
+      const sw = readFileSync(swPath, 'utf8')
+        .replace('__DECISIONLAB_BUILD__', build)
+        .replace('/* __DECISIONLAB_PRECACHE__ */', files.map((f) => JSON.stringify(`./${f}`)).join(', '));
+      writeFileSync(swPath, sw);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), contentSecurityPolicy()],
+  plugins: [react(), tailwindcss(), contentSecurityPolicy(), precacheServiceWorker()],
   // Relative base so the static build works from any path (file server, GitHub Pages, etc.).
   base: './',
   resolve: {

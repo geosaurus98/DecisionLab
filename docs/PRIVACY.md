@@ -24,6 +24,7 @@ DecisionLab holds sensitive personal financial data, so privacy is a core design
 - Browser extensions with access to the page could read it. Use a profile without untrusted extensions.
 - **Data can be lost**: clearing site data, uninstalling the browser, private/incognito windows, or storage eviction under disk pressure. DecisionLab requests persistent storage (`navigator.storage.persist()`); Settings shows whether it was granted. Keep backups.
 - Data is per browser and per origin: opening the app from a different URL or browser shows a different (empty) database.
+- **Hosting on GitHub Pages**: Pages serves only the app's files; data still never leaves the device. But all Pages sites under `<username>.github.io` share one origin, so scripts from another of your Pages projects could read DecisionLab's IndexedDB. Keep only trusted code there, or use a custom domain for DecisionLab. The production Content-Security-Policy still prevents DecisionLab itself from sending data anywhere.
 
 ## Backups
 
